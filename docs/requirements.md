@@ -13,12 +13,60 @@ them into implementation-ready stories.
 - Leagues are private in the friends-first version: members join through a
   unique invitation link or code created by the league admin.
 - The league creator is the owner and initial admin. Admin rights may be
-  granted to members. Only the owner may delete the league or transfer ownership.
-- An invitation link or code is reusable until an admin disables or replaces
-  it or the first counted tournament of the season tees off. No new members
-  join after the season begins.
+  granted to members. The owner must explicitly transfer ownership before
+  leaving the league. A transfer takes effect only after the recipient accepts;
+  the current owner remains owner until then. The recipient must be an active
+  league member. An unaccepted transfer request expires after seven calendar
+  days, leaving the current owner in place. The current owner can cancel the
+  request before it is accepted, and the recipient can decline it; either
+  action leaves the current owner in place. Notify both parties in-app, with
+  push notifications when enabled, when a request is made or its status
+  changes. After transfer, the former owner remains a regular member and loses
+  admin privileges unless the new owner grants them again.
+- The owner or a league admin must explicitly reactivate the league for each
+  new PGA Tour season by reviewing and confirming that season's counted
+  tournaments and quarter assignments.
+- A league may be deleted after at least 60% of its members vote in favor of a
+  deletion request, or after it has not been activated for two consecutive
+  seasons and the owner explicitly confirms deletion without a member vote.
+  Lack of activation does not trigger automatic deletion. At least 60% of all
+  active league members must vote in favor of deletion. Only the owner or a
+  league admin may initiate a deletion request. A vote remains open for seven
+  calendar days. The result is determined at the deadline unless at least 60%
+  of all active members vote in favor sooner, in which case deletion is
+  approved immediately and voting closes. The eligible voters and threshold
+  are fixed when the vote opens. Individual votes are blind.
+- If a deletion vote fails, another request cannot be initiated for 30 days.
+- A completed deletion permanently removes the league's memberships, picks,
+  scores, settings, and invitation. It does not remove member accounts or
+  shared tournament and golfer data.
+  Running yes/no totals remain hidden; members see the final outcome only after
+  the vote closes.
+  Notify all active league members when a deletion vote opens, with an
+  in-app alert and push notification when enabled. Notify them again when the
+  vote closes, whether it passes or fails.
+- The owner can download a JSON export of the league's historical data from
+  league settings at any time. The deletion flow offers the owner an option to
+  download an export before deletion. Once deletion is approved, permanent
+  removal waits until the owner chooses to download the export or proceed
+  without it. If the owner does not respond, the league remains pending
+  deletion indefinitely; it is not automatically erased.
+- The export includes league-specific history such as member display names and
+  roles, season settings, picks, scores, and standings. It excludes private
+  account details, invitation tokens, individual deletion ballots, and vote
+  tallies.
+- The league export may include the final outcome of a deletion vote, but must
+  not include individual ballots or aggregate yes/no totals.
+- While deletion is pending, the league is read-only: members can view its
+  history, but no one can change settings, membership, or picks. The owner can
+  export the data or complete deletion.
+- The same invitation link or code is reusable during each pre-season joining
+  window. It stops accepting members when the first counted tournament tees
+  off and becomes usable again when the next season is activated. No new
+  members join after a season begins.
 - If an admin removes a member, preserve the member's historical picks and
-  standings but mark them inactive so they cannot submit new picks.
+  standings but mark them inactive. Removal cancels their picks for future
+  tournaments and excludes them from future standings.
 - Cash prizes are handled outside the app; payment features are not planned for
   now. Review legal considerations before supporting public real-money pools.
 
@@ -42,15 +90,21 @@ them into implementation-ready stories.
   for daylight saving time. If a complete usable snapshot is unavailable,
   keep retrying and publish tiers from the first complete odds data received,
   notifying league admins and members. If complete data does not arrive before
-  the tournament starts, skip that tournament for the pool.
+  the tournament starts, skip that tournament for the pool. Keep it in its
+  admin-assigned quarter, count no picks or earnings for it, and do not
+  automatically shift quarter boundaries.
 - There are six tiers. Tier 1 contains the 10 golfers with the shortest odds;
   tiers 2 through 5 each contain the next 10; tier 6 contains the rest of the
   field. Use this standard arrangement for fields of at least 50 golfers.
   With exactly 50 golfers, tier 6 is empty and scores zero. For fields with
   fewer than 50 golfers, each league admin manually assigns the available
   golfers to six tiers for their league before assignments are published and
-  picks open. Admins choose the tier boundaries, but golfers remain in odds
-  order, with the normal tie-breakers applied.
+  picks open. If at least six golfers are available, every tier must contain
+  at least one golfer. Admins choose the tier boundaries, but golfers remain in
+  odds order, with the normal tie-breakers applied. Handling a field with fewer
+  than six golfers is allowed; assign each golfer to a distinct tier starting
+  from tier 1 in odds order and leave the rest empty, with empty picks scoring
+  zero.
 - Break equal odds at tier boundaries using world golf ranking, sorting ranked
   golfers ahead of unranked golfers. Use a stable golfer identifier if rankings
   cannot separate them.
@@ -74,6 +128,11 @@ them into implementation-ready stories.
 ### Picks and lock
 
 - A league member picks one golfer from each tier for each counted tournament.
+- Picks open as soon as the tournament's tiers are published.
+- Partial and changed picks save automatically as the member selects them;
+  there is no separate submit action.
+- Each member's picks remain hidden from everyone else, including league
+  admins, until the tournament locks, then become visible to all members.
 - Picks can be changed freely until a single pool-wide lock at the tournament's
   first tee shot, except for the late tier-change replacement described below.
   A golfer can be picked again in subsequent weeks.
@@ -106,7 +165,9 @@ them into implementation-ready stories.
   become final; a later source correction reopens and updates the affected
   results.
 - Calculate projected live earnings from leaderboard positions and the purse;
-  show the most up-to-date available figures. For tied leaderboard positions,
+  show the most up-to-date available figures. Use the event-specific published
+  payout schedule when available, with a standard PGA Tour payout-percentage
+  curve applied to the purse as fallback. For tied leaderboard positions,
   split the projected payouts across all occupied places. Live calculations
   are visibly labeled as projected until official earnings are received.
 
