@@ -74,18 +74,63 @@ them into implementation-ready stories.
 
 ### Tournaments and tiers
 
+- Manage counted tournaments and quarter boundaries together on a league
+  season-settings page, with a chronological schedule and a preview of all
+  four quarters. Show each available PGA Tour tournament with a checkbox so
+  admins can select or exclude multiple tournaments before saving. For a new
+  season, all available tournaments are selected by default. Show a review of
+  pending tournament and quarter changes and require admin confirmation before
+  they take effect; send one member notification for the confirmed changes.
+- When reopening settings for a confirmed season, show the league's saved
+  tournament selections rather than resetting all tournaments to selected.
+- Automatically save edits as a draft as they are made. Draft changes do not
+  affect the league or trigger member notifications until confirmed. Each
+  admin's draft is private to that admin.
+- Keep started tournaments visible on the settings page, but disable their
+  selection controls and explain that they cannot be changed. Disable quarter
+  boundary controls once the league's first counted tournament starts.
+- If the PGA Tour adds a tournament after the season setup is confirmed, show it
+  unchecked by default and notify league admins, even if the league season has
+  not started. An admin must explicitly include it for it to count. Once the
+  league season has started, assign an included tournament to the quarter
+  whose fixed boundary range contains it.
+- If another admin confirms season settings while an admin has a draft, warn
+  the editing admin and require a reload before confirmation. Retain the draft
+  for comparison with the latest settings so the admin can discard it or reapply
+  its changes, resolving conflicts before confirming.
+- Recheck tournament and quarter-boundary locks when the admin confirms
+  changes. Reject edits that became locked while the page was open and require
+  a reload.
 - A league admin selects which tournaments count and sets the cut points for
   four quarters. The app may recommend an even split, but the admin makes the
-  final selection. Admins may change inclusion and quarter assignments only
-  for tournaments that have not started, including mid-season changes. Notify
-  all league members when an admin changes the tournament schedule or quarter
-  assignment.
+  final selection. Admins may change inclusion of tournaments that have not
+  started, including mid-season, but cannot change quarter boundaries once
+  the league's first counted tournament starts. Notify all league members when
+  an admin changes the tournament schedule or quarter assignment.
+- If an admin excludes an unstarted tournament after members have saved picks,
+  preserve those picks as history. They do not count unless the tournament is
+  included again. If it is re-included before starting, restore valid picks
+  automatically and clear picks that no longer satisfy current tier and
+  withdrawal rules. Notify affected members which cleared slots need review.
+- Show excluded tournaments as excluded in season settings, but omit them from
+  members' normal picks schedule.
 - The admin defines the four quarters by choosing the tournament where each
   quarter begins and reviews the resulting quarter ranges before the season
-  begins. Each quarter must contain at least one counted tournament.
+  begins. The admin chooses each quarter's first counted tournament from the
+  selected schedule, and the preview updates as those choices change. Each
+  quarter must contain at least one counted tournament.
+- Before the league season starts, if an admin excludes a tournament selected
+  as a quarter's start, clear that start and require another selection before
+  saving. Once the league's first counted tournament starts, quarter-start
+  tournaments cannot be excluded.
+- Block confirmation when fewer than four tournaments are selected or a
+  quarter would be empty, and explain what the admin must fix.
 - When recommended, the app divides the admin-selected counted tournaments
   into four consecutive groups as evenly as possible, adding any remainder
-  to the earlier groups in tournament order.
+  to the earlier groups in tournament order. A **Recommend even split** button
+  fills the quarter starts from the current selection; the admin can edit and
+  review them before confirming. Disable the recommendation once the league's
+  first counted tournament starts.
 - Take the betting-odds snapshot Tuesday at 8:00 a.m. Central Time, accounting
   for daylight saving time. If a complete usable snapshot is unavailable,
   keep retrying and publish tiers from the first complete odds data received,

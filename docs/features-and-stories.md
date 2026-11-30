@@ -54,15 +54,49 @@ grilling each feature before implementation.
 
 ### 2. Season and tournament configuration
 
+- As a league admin, I can manage tournament selection and quarter boundaries
+  together on a season-settings page showing the chronological schedule and a
+  preview of all four quarters. The schedule provides a checkbox for each
+  available tournament so I can select or exclude multiple tournaments before
+  saving; all available tournaments are selected by default for a new season.
+  When I reopen settings for a confirmed season, I see the league's saved
+  selections rather than a reset checklist.
+  My edits save automatically as a private draft; I review and confirm them
+  before they take effect, and members receive one notification for the
+  confirmed changes. Started tournaments remain
+  visible with selection controls disabled and an explanation. Quarter boundary
+  controls are disabled after the league's first counted tournament starts. If
+  another admin confirms changes while I have a draft, I am warned and must
+  reload before confirmation. My draft is retained for comparison so I can
+  discard it or reapply changes after resolving conflicts. Locks are checked
+  again on confirmation, and edits that became locked require a reload.
 - As a league admin, I can choose which scheduled tournaments count for the
   league.
 - As a league admin, I can assign counted tournaments to four quarters, see the
-  resulting ranges, and ensure every quarter has at least one tournament.
+  resulting ranges update as I choose the first counted tournament of each
+  quarter, and ensure every quarter has at least one tournament.
+- As a league admin, before the league season starts, I must select a new
+  quarter start before saving if I exclude the tournament previously selected
+  as that quarter's start. Once the season starts, I cannot exclude a
+  quarter-start tournament.
+- As a league admin, I see an explanation and cannot confirm the setup when
+  fewer than four tournaments are selected or any quarter would be empty.
 - As a league admin, I can request an even-split quarter recommendation and
-  adjust it before the season begins.
-- As a league admin, I can change the inclusion or quarter assignment of a
-  tournament that has not started, including mid-season, and league members
-  are notified.
+  adjust it before confirming the changes; the recommendation is unavailable
+  after the league's first counted tournament starts.
+- As a league admin, I can change the inclusion of a tournament that has not
+  started, including mid-season, and league members are notified. Quarter
+  boundaries cannot change once the league's first counted tournament starts.
+- As a league member, my saved picks for an excluded, unstarted tournament are
+  preserved but do not count unless the tournament is included again. If it is
+  re-included before starting, valid picks are restored automatically and
+  ineligible picks are cleared; I am notified which cleared slots need review.
+- As a league admin, I can see excluded tournaments marked as excluded in
+  settings; members' normal picks schedules show only counted tournaments.
+- As a league admin, I am notified when the PGA Tour adds a tournament after
+  season setup is confirmed; it appears unchecked until explicitly included.
+  Once the league season has started, it is assigned to the quarter containing
+  it between the fixed boundaries.
 
 ### 3. Odds, field, and tier publishing
 
