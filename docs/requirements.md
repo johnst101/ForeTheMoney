@@ -104,7 +104,8 @@ them into implementation-ready stories.
   odds order, with the normal tie-breakers applied. Handling a field with fewer
   than six golfers is allowed; assign each golfer to a distinct tier starting
   from tier 1 in odds order and leave the rest empty, with empty picks scoring
-  zero.
+  zero. In a manually assigned small field, a golfer with missing odds remains
+  unavailable and is left out until usable odds are available.
 - Break equal odds at tier boundaries using world golf ranking, sorting ranked
   golfers ahead of unranked golfers. Use a stable golfer identifier if rankings
   cannot separate them.
@@ -119,9 +120,11 @@ them into implementation-ready stories.
 - Do not update tiers for a golfer who enters after the tournament's first tee
   shot; the entrant is not available to pick.
 - Keep required league alerts in an in-app notification inbox for every
-  affected member, and send device push notifications when enabled.
-- Open edge case: how to handle a pre-tournament entrant for whom no usable
-  betting odds are available.
+  affected member, and send device push notifications when enabled. Alerts
+  remain until the member marks them read, appear newest first, and can be
+  marked read individually or all at once.
+- If a pre-tournament entrant has no usable betting odds, leave published tiers
+  unchanged and make that golfer unpickable until usable odds are available.
 - Remove a golfer who withdraws before the tournament starts without moving
   the remaining golfers between tiers, even if a tier has fewer than 10.
 
@@ -140,6 +143,12 @@ them into implementation-ready stories.
   day before the tournament starts, the affected member can pick a replacement
   until the replacement golfer's tee time instead of the tournament-wide lock.
   A replacement chosen after the tournament-wide lock is final immediately.
+- Use the replacement golfer's first tee time from the leaderboard, normalized
+  to Central Time for display and enforcement. Treat the golfer as teed off
+  once that time passes unless reliable leaderboard status proves otherwise.
+- If per-golfer tee times or tee-off status cannot be verified reliably,
+  disable tee-time-specific replacements for tier changes and keep the
+  tournament-wide first-tee-shot lock as the only supported deadline.
 - A golfer who withdraws before the tournament's first tee shot can be replaced
   by resubmitting before the lock. After the tournament starts, a withdrawal
   scores zero even if that golfer has not yet teed off.
@@ -167,9 +176,17 @@ them into implementation-ready stories.
 - Calculate projected live earnings from leaderboard positions and the purse;
   show the most up-to-date available figures. Use the event-specific published
   payout schedule when available, with a standard PGA Tour payout-percentage
-  curve applied to the purse as fallback. For tied leaderboard positions,
+  curve applied to the purse as fallback. The generic fallback curve is
+  configurable so it can be reviewed and updated independently of event-specific
+  payout data. For tied leaderboard positions, split the projected payouts
+  across all occupied places.
   split the projected payouts across all occupied places. Live calculations
-  are visibly labeled as projected until official earnings are received.
+  are visibly labeled as projected until official earnings are received. If
+  leaderboard data is missing or delayed, retain the last usable projection,
+  clearly mark it delayed, and show the last update timestamp.
+- For live projections, a golfer who withdraws or is disqualified after teeing
+  off is projected to earn zero.
+- Once the cut is known, a golfer who misses the cut is projected to earn zero.
 
 ### Parked: late submission pass
 
@@ -189,12 +206,14 @@ them into implementation-ready stories.
 
 ## Open decisions and investigation
 
-- Find a suitable odds source: Slash Golf does not appear to provide the
-  required odds. Confirm coverage, cost, and availability of snapshots.
-- Resolve how to handle a pre-tournament entrant without usable odds.
-- Decide the detailed late-pass rules if the pass is added later.
-- Determine how admins manage counted tournaments and quarter boundaries
-  in the admin interface.
+- Odds-source investigation: GolfOdds.io is the selected free-to-start
+  direction; a web scraper is not planned. Verify that it permits the intended
+  access and reuse, and provides complete field odds with adequate coverage,
+  freshness, and reliability for Tuesday snapshots and late entrants. The
+  advertised current feed sampled so far does not provide full-field odds.
+  Verification remains a prerequisite for implementing tiers and weekly picks.
+- Admin interface details: Resolve how admins manage counted tournaments and
+  quarter boundaries during feature refinement.
 - Resolve the data-model gaps: persisted tier snapshots, league tournament
   selection, quarter and score breakdowns, pick lock and swap history, tier
   validation, and late-pass tracking if included. Review earnings and year

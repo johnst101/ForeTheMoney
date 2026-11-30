@@ -121,14 +121,17 @@ grilling each feature before implementation.
 
 - As an affected league member, I can find required alerts in an in-app
   notification inbox and receive device push notifications when enabled.
+  Alerts remain unread until I mark them read and I can mark all alerts read.
 - As a league member, I am notified of schedule or quarter changes, tier
   changes, delayed or unavailable odds that skip a tournament, corrected
   earnings, and the opening and outcome of a deletion vote.
 
 ## Feasibility and enabling work
 
-- Investigate odds providers for Tuesday snapshots, event coverage, entrant
-  odds, cost, rate limits, and reliability.
+- Verify that the selected GolfOdds.io source permits the intended use and
+  supplies complete, reliable odds for Tuesday snapshots and late entrants.
+  A scraper is not planned. See [odds-source-research.md](./odds-source-research.md)
+  for the preliminary findings.
 - Verify Slash Golf availability and timing for leaderboard, official earnings,
   field, and golfer tee-time data.
 - Define and validate the projection method against official tournament
@@ -143,19 +146,10 @@ grilling each feature before implementation.
 
 - One-time late submission pass: excluded from version one pending a separate
   decision and verification of per-golfer tee-time availability.
+- Remaining odds/API feasibility work, admin interface details, and data-model
+  gaps will be resolved during implementation specifications and proofs of
+  concept.
 - Public league discovery and payment features: outside the friends-first
   version.
 
 ## Open questions to resolve during feature refinement
-
-- How should a pre-tournament entrant without usable odds be handled?
-- What should admins do if a field has fewer than 50 golfers and odds are
-  missing for one or more entrants?
-- What exact tee-time and timezone source governs late tier-change
-  replacements?
-- What should the notification inbox support beyond retaining and displaying
-  required alerts?
-- What are the exact projection rules for ties, withdrawals, disqualifications,
-  and incomplete leaderboard data?
-- Which exact payout-percentage curve should the generic projection fallback
-  use?
