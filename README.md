@@ -31,6 +31,26 @@ A golf pool web app where players select 6 golfers from weekly tiers and compete
 ## Testing
 <!-- Describe how to run tests, what test types exist, and current coverage expectations. -->
 
+## Color palette
+
+The Modern Clubhouse palette uses these shared color roles:
+
+| Role | Color | Suggested use |
+| --- | --- | --- |
+| Green | `#165B33` | Primary actions and brand elements |
+| Gold | `#F4B400` | Payouts and highlights |
+| Coral | `#FF5A36` | Highlights and alerts |
+| Cream | `#F9F8F3` | Page backgrounds |
+| White | `#FFFFFF` | Card surfaces |
+| Charcoal | `#1C2520` | Primary text |
+| Slate | `#66736B` | Secondary text and input borders |
+
+Use at least 4.5:1 contrast for normal-sized text. White on green is 8.14:1;
+charcoal on gold is 8.52:1, and charcoal on coral is 5.07:1. Avoid white text
+on gold or coral. Slate was darkened from the original `#6E7A73` to achieve
+4.97:1 against white. Check each new foreground/background combination, retain
+visible keyboard focus, and don't use color alone to convey meaning.
+
 ## Configuration
 
 The application relies on environment variables for runtime configuration. The current contract is:
