@@ -191,3 +191,8 @@ grilling each feature before implementation.
   version.
 
 ## Open questions to resolve during feature refinement
+
+- How should the complete-snapshot requirement interact with the small-field
+  rule that leaves golfers without odds out of manual tier assignments?
+- What happens to a frozen quarter boundary when its anchor tournament is
+  cancelled or postponed?

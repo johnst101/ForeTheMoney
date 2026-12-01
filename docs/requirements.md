@@ -259,6 +259,11 @@ them into implementation-ready stories.
   full-field odds and reuse are available. Confirm the integration details,
   freshness, reliability, and coverage for Tuesday snapshots and late entrants
   before implementing tiers and weekly picks.
+- Reconcile the requirement to wait for a complete odds snapshot with the
+  small-field rule allowing golfers without odds to be excluded from manual
+  tier assignments.
+- Define what happens when a tournament anchoring a frozen quarter boundary
+  is cancelled or postponed.
 - Admin interface details: Resolve how admins manage counted tournaments and
   quarter boundaries during feature refinement.
 - Resolve the data-model gaps: persisted tier snapshots, league tournament
