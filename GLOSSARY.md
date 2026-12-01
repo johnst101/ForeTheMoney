@@ -46,6 +46,18 @@ A group of members competing against one another under shared tournament and sco
 **League member**:
 A person competing in a league. A person can belong to more than one league.
 
+**League invitation**:
+A reusable link or code that allows a person to join a private league during its pre-season joining window.
+
+**League deletion vote**:
+A blind vote by active league members on a deletion request. Deletion by vote requires affirmative votes from at least 60% of all active league members.
+
+**Pending deletion**:
+A league whose deletion has been approved but whose permanent removal awaits the owner's choice to download an export or proceed without one.
+
+**League export**:
+A downloadable JSON file containing the historical data associated with a league.
+
 **Golfer**:
 A PGA Tour competitor whom a league member can select for a tournament.
 
@@ -57,3 +69,9 @@ A league member's selection of a golfer for a tournament and tier.
 
 **Quarter**:
 One of four league-defined portions of a season used to determine a quarter winner.
+
+**Season activation**:
+An owner or admin's explicit confirmation that a league will run for a new PGA Tour season, including its counted tournaments and quarter assignments.
+
+**Projected earnings**:
+An estimate of a golfer's tournament prize money based on their current leaderboard position, shown before official earnings are available.
