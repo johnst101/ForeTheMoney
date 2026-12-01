@@ -146,8 +146,12 @@ grilling each feature before implementation.
   when golfers are tied on the leaderboard.
 - As a league member, I can see tournament, quarter, and season standings
   based on golfer earnings for counted tournaments.
-- As a league member, I can see official earnings replace projections on
-  Monday, with tied standings sharing titles.
+- As a league member, I can see earnings finalized by 9:00 a.m. Central local
+  time Monday, accounting for daylight saving time, when official earnings are
+  available, with tied standings sharing titles. If official earnings are
+  missing, projections remain visible temporarily with a clear
+  unavailable-final-earnings notice and last-updated timestamp, and are replaced
+  as soon as official earnings become available.
 - As a league member, I can see corrected results reflected in standings if
   the earnings source later changes an official amount.
 
@@ -162,10 +166,10 @@ grilling each feature before implementation.
 
 ## Feasibility and enabling work
 
-- Verify that the selected GolfOdds.io source permits the intended use and
-  supplies complete, reliable odds for Tuesday snapshots and late entrants.
-  A scraper is not planned. See [odds-source-research.md](./odds-source-research.md)
-  for the preliminary findings.
+- The owner has verified that GolfOdds.io provides full-field odds and allows
+  reuse. Confirm the integration details, freshness, reliability, and coverage
+  for Tuesday snapshots and late entrants. A scraper is not planned. See
+  [odds-source-research.md](./odds-source-research.md) for preliminary findings.
 - Verify Slash Golf availability and timing for leaderboard, official earnings,
   field, and golfer tee-time data.
 - Define and validate the projection method against official tournament

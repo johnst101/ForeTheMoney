@@ -3,6 +3,10 @@
 Checked November 29, 2026. These are point-in-time observations, not proof of
 future availability or permission to reuse data.
 
+On November 30, 2026, the project owner confirmed that GolfOdds.io full-field
+odds and reuse are available. The integration details, freshness, reliability,
+and coverage for individual tournament snapshots remain to be confirmed.
+
 ## GolfOdds.com
 
 - The [weekly odds page](https://golfodds.com/weekly-odds.html) showed an
@@ -45,8 +49,8 @@ future availability or permission to reuse data.
 ## Next steps
 
 - GolfOdds.io is the selected direction; the project does not plan to build a
-  scraper. Confirm permission for the intended feed access, storage, and display.
+  scraper. Confirm the integration details for the intended feed.
 - Confirm complete PGA Tour field coverage, odds freshness, event and golfer
   matching, and behavior for late entrants on actual tournament weeks.
-- Determine whether GolfOdds.io can supply a permitted full-field feed; the
-  sampled current feed is not yet verified for the required Tuesday snapshot.
+- Identify how to access the confirmed full-field odds; the sampled pulse feed
+  does not itself contain a full-field list.

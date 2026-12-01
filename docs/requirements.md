@@ -215,17 +215,20 @@ them into implementation-ready stories.
   populated a few hours after a tournament and can change through Monday, after
   which results are expected to be final. Later corrections update standings
   and trigger push notifications to league admins and players.
-- On Monday, projected values are replaced by official earnings and standings
-  become final; a later source correction reopens and updates the affected
-  results.
+- Finalize earnings by 9:00 a.m. Central local time on Monday, accounting for
+  daylight saving time, when official earnings are available. If they are
+  missing, temporarily retain projected earnings, clearly indicate that
+  finalized earnings are unavailable and will be updated as soon as possible,
+  and show the last-updated timestamp. Replace the projections when official
+  earnings become available. A later source correction reopens and updates
+  the affected results.
 - Calculate projected live earnings from leaderboard positions and the purse;
   show the most up-to-date available figures. Use the event-specific published
   payout schedule when available, with a standard PGA Tour payout-percentage
   curve applied to the purse as fallback. The generic fallback curve is
   configurable so it can be reviewed and updated independently of event-specific
   payout data. For tied leaderboard positions, split the projected payouts
-  across all occupied places.
-  split the projected payouts across all occupied places. Live calculations
+  across all occupied places. Live calculations
   are visibly labeled as projected until official earnings are received. If
   leaderboard data is missing or delayed, retain the last usable projection,
   clearly mark it delayed, and show the last update timestamp.
@@ -252,11 +255,10 @@ them into implementation-ready stories.
 ## Open decisions and investigation
 
 - Odds-source investigation: GolfOdds.io is the selected free-to-start
-  direction; a web scraper is not planned. Verify that it permits the intended
-  access and reuse, and provides complete field odds with adequate coverage,
-  freshness, and reliability for Tuesday snapshots and late entrants. The
-  advertised current feed sampled so far does not provide full-field odds.
-  Verification remains a prerequisite for implementing tiers and weekly picks.
+  direction; a web scraper is not planned. The owner has verified that
+  full-field odds and reuse are available. Confirm the integration details,
+  freshness, reliability, and coverage for Tuesday snapshots and late entrants
+  before implementing tiers and weekly picks.
 - Admin interface details: Resolve how admins manage counted tournaments and
   quarter boundaries during feature refinement.
 - Resolve the data-model gaps: persisted tier snapshots, league tournament
