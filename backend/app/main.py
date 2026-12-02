@@ -1,5 +1,7 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from pathlib import Path
 
 # Import all models to ensure relationships are registered
 from app.models.users import Users
@@ -16,6 +18,8 @@ from app.models.tournament_leaderboard import TournamentLeaderboard
 from app.routes.auth import auth_router
 
 app = FastAPI()
+frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+app.mount("/static-frontend", StaticFiles(directory=frontend_dir), name="static-frontend")
 
 app.include_router(auth_router)
 
