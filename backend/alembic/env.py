@@ -18,8 +18,7 @@ from app.models.earnings import Earnings
 from app.models.player import Players
 from app.models.tournament_leaderboard import TournamentLeaderboard
 
-import os
-from dotenv import load_dotenv
+from app.config import settings
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -40,8 +39,7 @@ target_metadata = Base.metadata
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
-load_dotenv()
-config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL"))
+config.set_main_option("sqlalchemy.url", settings.database_url)
 
 
 def run_migrations_offline() -> None:

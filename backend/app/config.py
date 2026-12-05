@@ -1,10 +1,26 @@
 import os
 from dataclasses import dataclass
 
+from dotenv import find_dotenv, load_dotenv
+
 try:
     import boto3
 except ImportError:  # pragma: no cover - boto3 is optional in local development
     boto3 = None
+
+
+def _load_env_file() -> None:
+    """Load .env, then let DB_TARGET (e.g. LOCAL, DEV) pick DATABASE_URL_<TARGET> as DATABASE_URL."""
+    load_dotenv(find_dotenv())
+    target = os.getenv("DB_TARGET")
+    if target:
+        url = os.getenv(f"DATABASE_URL_{target.upper()}")
+        if url is None:
+            raise RuntimeError(f"DB_TARGET={target} but DATABASE_URL_{target.upper()} is not set")
+        os.environ["DATABASE_URL"] = url
+
+
+_load_env_file()
 
 
 class MissingRequiredSettingError(RuntimeError):
