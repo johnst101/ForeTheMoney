@@ -70,7 +70,7 @@ def login(user: UserLogin, db: Session = Depends(get_db)) -> UserLoginResponse:
     ## Find the user in the database by their email
     db_user = db.query(Users).filter(Users.email == user.email).first()
     if not db_user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     
     ## Verify the password using the verify_password utility function in utils/security.py
     stored_hashed_password = db_user.password_hash
