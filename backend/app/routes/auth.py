@@ -1,21 +1,88 @@
+from datetime import datetime, timedelta
+from urllib.parse import urlsplit
+
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import Request, Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
+
 from app.config import settings
 from app.db.database import get_db
 from app.models.users import Users
 from app.schemas.user import UserCreate, UserLogin, UserResponse, UserLoginResponse
 from app.utils.security import hash_password, verify_password, create_jwt_token, decode_jwt_token
-from datetime import datetime, timedelta
-import jwt
 
 SECRET_KEY = settings.secret_key
 ALGORITHM = settings.algorithm
 ACCESS_TOKEN_EXPIRE_DAYS = settings.access_token_expire_days
+SESSION_COOKIE_NAME = "forethemoney_session"
 
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
 
 http_bearer = HTTPBearer()
+
+
+def _create_access_token(user: Users) -> str:
+    expires_at = datetime.utcnow() + timedelta(days=ACCESS_TOKEN_EXPIRE_DAYS)
+    return create_jwt_token(
+        {"user_id": user.id, "exp": expires_at}, SECRET_KEY, ALGORITHM
+    )
+
+
+def _authenticate_user(user: UserLogin, db: Session) -> Users:
+    db_user = db.query(Users).filter(Users.email == user.email).first()
+    if db_user is None or not verify_password(user.password, db_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+        )
+    return db_user
+
+
+def _require_same_origin(request: Request) -> None:
+    origin = request.headers.get("origin")
+    if origin is None or not _origins_match(origin, settings.app_origin):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cross-origin request rejected",
+        )
+
+
+def _origins_match(origin: str, expected_origin: str) -> bool:
+    """Compare serialized origins, rejecting paths, credentials, and malformed values."""
+    try:
+        parsed_origin = urlsplit(origin)
+        parsed_expected = urlsplit(expected_origin)
+        if (
+            parsed_origin.scheme not in {"http", "https"}
+            or parsed_expected.scheme not in {"http", "https"}
+            or not parsed_origin.hostname
+            or not parsed_expected.hostname
+            or parsed_origin.username is not None
+            or parsed_origin.password is not None
+            or parsed_expected.username is not None
+            or parsed_expected.password is not None
+            or parsed_origin.path
+            or parsed_origin.query
+            or parsed_origin.fragment
+            or parsed_expected.path
+            or parsed_expected.query
+            or parsed_expected.fragment
+        ):
+            return False
+        return (
+            parsed_origin.scheme.lower() == parsed_expected.scheme.lower()
+            and parsed_origin.hostname.lower() == parsed_expected.hostname.lower()
+            and parsed_origin.port == parsed_expected.port
+        )
+    except ValueError:
+        return False
+
+
+def _session_cookie_secure() -> bool:
+    """Require Secure cookies in deployed environments while supporting local HTTP."""
+    return settings.app_env in {"stage", "prod"}
 
 def get_current_user_dependency(credentials: HTTPAuthorizationCredentials = Depends(http_bearer), db: Session = Depends(get_db)):
     token = credentials.credentials  # HTTPBearer strips the "Bearer " prefix automatically
@@ -67,28 +134,77 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 @auth_router.post("/login", status_code=status.HTTP_200_OK)
     ## Take UserLogin schema data and DB session as input
 def login(user: UserLogin, db: Session = Depends(get_db)) -> UserLoginResponse:
-    ## Find the user in the database by their email
-    db_user = db.query(Users).filter(Users.email == user.email).first()
-    if not db_user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
-    
-    ## Verify the password using the verify_password utility function in utils/security.py
-    stored_hashed_password = db_user.password_hash
-    password_is_valid = verify_password(user.password, stored_hashed_password)
-    
-    ## If the password is correct, return a success message and the user data through UserResponse schema and/or a JWT token for authentication
-    if password_is_valid:
-        access_token = create_jwt_token({"user_id": db_user.id, "exp": datetime.utcnow() + timedelta(days=ACCESS_TOKEN_EXPIRE_DAYS)}, SECRET_KEY, ALGORITHM)
-        return UserLoginResponse(
-            access_token=access_token,
-            token_type="bearer",
-            user=UserResponse.model_validate(db_user)
-        )
-    ## If the password is incorrect, return an error message indicating invalid credentials
-    else:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    db_user = _authenticate_user(user, db)
+    access_token = _create_access_token(db_user)
+    return UserLoginResponse(
+        access_token=access_token,
+        token_type="bearer",
+        user=UserResponse.model_validate(db_user),
+    )
 
-    ## Other error handling needed?
+
+@auth_router.post("/session/login", status_code=status.HTTP_200_OK)
+def browser_login(
+    user: UserLogin,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> UserResponse:
+    _require_same_origin(request)
+    db_user = _authenticate_user(user, db)
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=_create_access_token(db_user),
+        httponly=True,
+        secure=_session_cookie_secure(),
+        samesite="lax",
+        path="/",
+    )
+    return UserResponse.model_validate(db_user)
+
+
+@auth_router.get("/session", response_model=UserResponse)
+def get_browser_session(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> UserResponse:
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+        )
+
+    try:
+        decoded_token = decode_jwt_token(token, SECRET_KEY, [ALGORITHM])
+    except jwt.PyJWTError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid session",
+        ) from exc
+
+    user_id = decoded_token.get("user_id")
+    db_user = db.query(Users).filter(Users.id == user_id).first()
+    if db_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid session",
+        )
+    return UserResponse.model_validate(db_user)
+
+
+@auth_router.post("/session/logout", status_code=status.HTTP_204_NO_CONTENT)
+def browser_logout(request: Request) -> Response:
+    _require_same_origin(request)
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        secure=_session_cookie_secure(),
+        httponly=True,
+        samesite="lax",
+    )
+    return response
 
 
 @auth_router.get("/me")

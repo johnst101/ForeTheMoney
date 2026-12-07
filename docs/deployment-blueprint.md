@@ -62,7 +62,7 @@ The stage/prod stack is defined in `docker-compose.deploy.yml` (Nginx in front o
 Required environment variables:
 
 - `BACKEND_IMAGE`: ECR image URI and tag, e.g. `<account>.dkr.ecr.<region>.amazonaws.com/forethemoney-backend:<tag>`.
-- `APP_ENV`: `stage` or `prod`. The app reads secrets from Parameter Store under `/forethemoney/<APP_ENV>/`; the stack fails to start if `DATABASE_URL` or `SECRET_KEY` can't be resolved.
+- `APP_ENV`: `stage` or `prod`. The app reads runtime settings from Parameter Store under `/forethemoney/<APP_ENV>/`; the stack fails to start if `DATABASE_URL`, `SECRET_KEY`, or `APP_ORIGIN` can't be resolved. `APP_ORIGIN` is the exact public HTTPS origin used to validate browser session POST requests.
 - `AWS_REGION`: region of the Parameter Store parameters.
 
 Start the stack from the repository root, then smoke test it:

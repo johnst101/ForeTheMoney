@@ -15,6 +15,7 @@ def test_get_settings_uses_local_defaults(monkeypatch):
     monkeypatch.delenv("SECRET_KEY", raising=False)
     monkeypatch.delenv("ALGORITHM", raising=False)
     monkeypatch.delenv("ACCESS_TOKEN_EXPIRE_DAYS", raising=False)
+    monkeypatch.delenv("APP_ORIGIN", raising=False)
 
     settings = config.get_settings()
 
@@ -23,6 +24,7 @@ def test_get_settings_uses_local_defaults(monkeypatch):
     assert settings.secret_key == "change-me-in-production"
     assert settings.algorithm == "HS256"
     assert settings.access_token_expire_days == 7
+    assert settings.app_origin == "http://localhost:8000"
 
 
 def test_get_settings_reads_ssm_when_not_local(monkeypatch):
@@ -31,6 +33,7 @@ def test_get_settings_reads_ssm_when_not_local(monkeypatch):
     monkeypatch.delenv("SECRET_KEY", raising=False)
     monkeypatch.delenv("ALGORITHM", raising=False)
     monkeypatch.delenv("ACCESS_TOKEN_EXPIRE_DAYS", raising=False)
+    monkeypatch.delenv("APP_ORIGIN", raising=False)
     monkeypatch.setenv("AWS_REGION", "us-east-2")
 
     values = {
@@ -38,6 +41,7 @@ def test_get_settings_reads_ssm_when_not_local(monkeypatch):
         "/forethemoney/prod/SECRET_KEY": "prod-secret",
         "/forethemoney/prod/ALGORITHM": "HS512",
         "/forethemoney/prod/ACCESS_TOKEN_EXPIRE_DAYS": "30",
+        "/forethemoney/prod/APP_ORIGIN": "https://forethemoney.example.com",
     }
 
     class FakeSSMClient:
@@ -58,11 +62,12 @@ def test_get_settings_reads_ssm_when_not_local(monkeypatch):
     assert settings.secret_key == values["/forethemoney/prod/SECRET_KEY"]
     assert settings.algorithm == values["/forethemoney/prod/ALGORITHM"]
     assert settings.access_token_expire_days == 30
+    assert settings.app_origin == values["/forethemoney/prod/APP_ORIGIN"]
 
 
 def _clear_settings_env(monkeypatch):
     """Unset every env var that get_settings() reads for setting values."""
-    for name in ("DATABASE_URL", "SECRET_KEY", "ALGORITHM", "ACCESS_TOKEN_EXPIRE_DAYS"):
+    for name in ("DATABASE_URL", "SECRET_KEY", "ALGORITHM", "ACCESS_TOKEN_EXPIRE_DAYS", "APP_ORIGIN"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -118,6 +123,7 @@ def test_get_settings_prefers_env_and_defaults_optional_settings_when_ssm_fails(
     monkeypatch.setenv("APP_ENV", "prod")
     monkeypatch.setenv("DATABASE_URL", database_url)
     monkeypatch.setenv("SECRET_KEY", "prod-secret")
+    monkeypatch.setenv("APP_ORIGIN", "https://forethemoney.example.com")
     _use_failing_ssm(monkeypatch)
 
     settings = config.get_settings()

@@ -12,7 +12,7 @@ from app.main import app
 
 TEST_EMAIL = "test@example.com"
 TEST_PASSWORD = "password123"
-SAME_ORIGIN = "http://testserver"
+SAME_ORIGIN = "http://localhost:8000"
 
 
 @pytest.fixture
@@ -93,6 +93,28 @@ def test_registered_user_wrong_password(client: TestClient):
     assert response_wrong_password.json() == {"detail": "Invalid credentials"}
 
 
+def test_bearer_login_still_returns_token_for_api_clients(client: TestClient):
+    register_test_user(client)
+
+    login_response = client.post(
+        "/auth/login",
+        json={"email": TEST_EMAIL, "password": TEST_PASSWORD},
+    )
+
+    assert login_response.status_code == 200
+    assert login_response.json()["token_type"] == "bearer"
+    access_token = login_response.json()["access_token"]
+    assert access_token
+
+    current_user_response = client.get(
+        "/auth/me",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert current_user_response.status_code == 200
+    assert current_user_response.json()["email"] == TEST_EMAIL
+
+
 def test_browser_login_sets_session_cookie_without_returning_token(client: TestClient):
     register_test_user(client)
 
@@ -129,6 +151,7 @@ def test_browser_session_returns_user_and_rejects_invalid_cookie(client: TestCli
     parsed_cookie = SimpleCookie()
     parsed_cookie.load(login_response.headers["set-cookie"])
     cookie_name = next(iter(parsed_cookie.keys()))
+    client.cookies.clear()
     client.cookies.set(cookie_name, "not-a-valid-token")
 
     invalid_session_response = client.get("/auth/session")

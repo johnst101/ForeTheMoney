@@ -34,6 +34,7 @@ class Settings:
     secret_key: str = "change-me-in-production"
     algorithm: str = "HS256"
     access_token_expire_days: int = 7
+    app_origin: str = "http://localhost:8000"
 
 
 def _get_int_env(name: str, default: int) -> int:
@@ -88,6 +89,12 @@ def get_settings() -> Settings:
         access_token_expire_days=_get_int_env(
             "ACCESS_TOKEN_EXPIRE_DAYS",
             int(_resolve_runtime_value("ACCESS_TOKEN_EXPIRE_DAYS", "7", "ACCESS_TOKEN_EXPIRE_DAYS")),
+        ),
+        app_origin=_resolve_runtime_value(
+            "APP_ORIGIN",
+            "http://localhost:8000",
+            "APP_ORIGIN",
+            required=True,
         ),
     )
 
