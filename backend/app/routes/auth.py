@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 import jwt
@@ -24,7 +24,7 @@ http_bearer = HTTPBearer()
 
 
 def _create_access_token(user: Users) -> str:
-    expires_at = datetime.utcnow() + timedelta(days=ACCESS_TOKEN_EXPIRE_DAYS)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=ACCESS_TOKEN_EXPIRE_DAYS)
     return create_jwt_token(
         {"user_id": user.id, "exp": expires_at}, SECRET_KEY, ALGORITHM
     )
