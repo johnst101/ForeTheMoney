@@ -16,12 +16,14 @@ from app.models.player import Players
 from app.models.tournament_leaderboard import TournamentLeaderboard
 
 from app.routes.auth import auth_router
+from app.routes.account import account_router
 
 app = FastAPI()
 frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
 app.mount("/static-frontend", StaticFiles(directory=frontend_dir), name="static-frontend")
 
 app.include_router(auth_router)
+app.include_router(account_router)
 
 @app.get("/")
 def read_root():
