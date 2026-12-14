@@ -13,6 +13,13 @@ document.querySelector('#login-form').addEventListener('submit', async (event) =
     if (response.ok) {
         window.location.href = '/account';
     } else {
-        document.querySelector('#login-error').hidden = false;
+        const errorMessage = document.querySelector('#login-error');
+        if (!errorMessage.hidden) {
+            errorMessage.classList.remove('shake');
+            // Force a reflow so consecutive failures restart the animation.
+            void errorMessage.offsetWidth;
+            errorMessage.classList.add('shake');
+        }
+        errorMessage.hidden = false;
     }
 });
