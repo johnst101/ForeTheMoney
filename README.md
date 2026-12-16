@@ -17,16 +17,48 @@ A golf pool web app where players select 6 golfers from weekly tiers and compete
 <!-- Explain prerequisites (Python version, PostgreSQL, etc.) and how to clone/open the project. -->
 
 ## Backend Setup
-<!-- Provide exact setup commands: install dependencies, configure environment variables, run database startup, and apply migrations. -->
+Docker is not required for local development. Install Python and PostgreSQL, or
+use a separate PostgreSQL development database, then from the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+```
+
+If you don't already have a `.env` file, copy `.env.example` to `.env`.
+Set `DATABASE_URL_LOCAL` in `.env` to your development database and keep
+`DB_TARGET=LOCAL`. Never point development at a production database. Once the
+database is available, run `cd backend && alembic upgrade head` to apply
+migrations. A registered user is needed to test login; users can be created
+with the registration endpoint in the API docs.
 
 ## Running the App
-<!-- Show how to start the API locally and where to access docs/endpoints (for example: Swagger/OpenAPI URL). -->
+With the virtual environment active, from the `backend` directory run:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Open [the login page](http://localhost:8000/login) or the
+[API docs](http://localhost:8000/docs). FastAPI serves the plain HTML, CSS and
+JavaScript and the API from the same origin. Set `APP_ORIGIN` in `.env` to the
+exact browser origin (the default is `http://localhost:8000`) for login and
+logout requests. Python changes restart the server; refresh the browser after
+editing HTML, CSS or JavaScript. Account and league placeholders are not all
+implemented yet.
+
+The deployment image also includes the frontend. Build it from the repository
+root with `docker build -f backend/Dockerfile .`, or use the existing compose
+configuration on a machine that can run Docker.
 
 ## Database
 <!-- Document connection details, migration workflow, and any seed/init strategy for local development. -->
 
 ## API Notes
-<!-- Add a high-level list of core routes/resources and expected request/response behavior. -->
+The account page is at `/account`. The existing account JSON endpoint moved
+from `/account/` to `/api/account/`; update clients that use the old URL.
+Authentication endpoints remain under `/auth`.
 
 ## Testing
 <!-- Describe how to run tests, what test types exist, and current coverage expectations. -->
@@ -60,8 +92,9 @@ The application relies on environment variables for runtime configuration. The c
 - `SECRET_KEY` — JWT signing key used for authentication
 - `ALGORITHM` — the JWT algorithm used to sign tokens
 - `ACCESS_TOKEN_EXPIRE_DAYS` — lifetime of JWT access tokens in days
+- `APP_ORIGIN` — exact browser origin allowed for session login and logout
 
-For local development, values can be stored in `.env` or `.env.example`.
+For local development, copy `.env.example` to `.env` and set your values there.
 
 For AWS deployment, the preferred pattern is to store these values in AWS Systems Manager Parameter Store under the project namespace:
 
@@ -69,10 +102,12 @@ For AWS deployment, the preferred pattern is to store these values in AWS System
 - `/forethemoney/stage/SECRET_KEY`
 - `/forethemoney/stage/ALGORITHM`
 - `/forethemoney/stage/ACCESS_TOKEN_EXPIRE_DAYS`
+- `/forethemoney/stage/APP_ORIGIN`
 - `/forethemoney/prod/DATABASE_URL`
 - `/forethemoney/prod/SECRET_KEY`
 - `/forethemoney/prod/ALGORITHM`
 - `/forethemoney/prod/ACCESS_TOKEN_EXPIRE_DAYS`
+- `/forethemoney/prod/APP_ORIGIN`
 
 This keeps secrets out of source control and makes the app environment-aware without changing the runtime contract.
 

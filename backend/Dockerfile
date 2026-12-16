@@ -2,10 +2,11 @@ FROM python:3.14-slim
 
 WORKDIR /backend
 
-COPY ./requirements.txt /backend/requirements.txt
+COPY ./backend/requirements.txt /backend/requirements.txt
 
 RUN pip install --no-cache-dir --upgrade -r /backend/requirements.txt
 
-COPY ./app /backend/app
+COPY ./backend/app /backend/app
+COPY ./frontend /frontend
 
 CMD ["fastapi", "run", "app/main.py", "--port", "80"]

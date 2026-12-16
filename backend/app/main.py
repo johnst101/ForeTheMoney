@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pathlib import Path
@@ -20,10 +21,20 @@ from app.routes.account import account_router
 
 app = FastAPI()
 frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
-app.mount("/static-frontend", StaticFiles(directory=frontend_dir), name="static-frontend")
+app.mount("/assets", StaticFiles(directory=frontend_dir), name="assets")
 
 app.include_router(auth_router)
-app.include_router(account_router)
+app.include_router(account_router, prefix="/api")
+
+
+@app.get("/login", response_class=FileResponse, include_in_schema=False)
+def login_page() -> FileResponse:
+    return FileResponse(frontend_dir / "login.html")
+
+
+@app.get("/account", response_class=FileResponse, include_in_schema=False)
+def account_page() -> FileResponse:
+    return FileResponse(frontend_dir / "account.html")
 
 @app.get("/")
 def read_root():

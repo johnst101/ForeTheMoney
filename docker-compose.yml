@@ -1,8 +1,8 @@
 services:
   backend:
     build:
-      context: ./backend      # build context is the backend/ folder
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     ports:
       - "8080:80"             # host:container — matches your current local setup
     env_file:
