@@ -34,6 +34,23 @@ body {
     width: calc(100% - 2rem);
 }
 
+.edit-profile-form {
+    flex-direction: column;
+    max-width: 400px;
+    gap: 0.5rem;
+    margin: auto;
+    background-color: var(--color-white);
+    width: calc(100% - 2rem);
+}
+
+.edit-profile-form:not([hidden]) {
+    display: flex;
+}
+
+.bottom-margin-1 {
+    margin-bottom: 1rem;
+}
+
 input, button {
     padding: 0.5rem;
     font-size: 1rem;

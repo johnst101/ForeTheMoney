@@ -33,6 +33,11 @@ database is available, run `cd backend && alembic upgrade head` to apply
 migrations. A registered user is needed to test login; users can be created
 with the registration endpoint in the API docs.
 
+Use `postgresql+psycopg2://` for the database URL selected by `DB_TARGET`
+(for example, `DATABASE_URL_DEV` when `DB_TARGET=DEV`). A plain `postgresql://`
+URL may select psycopg 3 and fail with `No module named 'psycopg'`; the
+requirements install psycopg2 instead.
+
 ## Running the App
 With the virtual environment active, from the `backend` directory run:
 
@@ -44,9 +49,12 @@ Open [the login page](http://localhost:8000/login) or the
 [API docs](http://localhost:8000/docs). FastAPI serves the plain HTML, CSS and
 JavaScript and the API from the same origin. Set `APP_ORIGIN` in `.env` to the
 exact browser origin (the default is `http://localhost:8000`) for login and
-logout requests. Python changes restart the server; refresh the browser after
-editing HTML, CSS or JavaScript. Account and league placeholders are not all
-implemented yet.
+logout requests. The `127.0.0.1` address printed by Uvicorn is a different
+origin from `localhost`; opening it with the default configuration causes a
+403 on login. Use the `localhost` link above, or set `APP_ORIGIN` to
+`http://127.0.0.1:8000` and restart the server. Python changes restart the
+server; refresh the browser after editing HTML, CSS or JavaScript. Account and
+league placeholders are not all implemented yet.
 
 The deployment image also includes the frontend. Build it from the repository
 root with `docker build -f backend/Dockerfile .`, or use the existing compose

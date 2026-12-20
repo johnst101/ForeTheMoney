@@ -13,21 +13,26 @@
 <body>
     <div>
         <div id="account-info" class="basic-form">
-            <h1>Welcome, <span id="account-first-name">{name}</span></h1>
-            <button>Edit Profile</button>
+            <h1 class="bottom-margin-1">Welcome, <span id="account-first-name">{name}</span></h1>
+
             <!-- Non-editable user information -->
-            <h4><span id="account-email">{email}</span></h4>
-            <h4><span id="account-full-name">{full name}</span></h4>
-        
+            <div id="account-non-editable-info" class="edit-profile-form">
+                <button id="edit-profile-button">Edit Profile</button>
+                <label for="email">Email:</label>
+                <h4 class="bottom-margin-1"><span id="account-email">{email}</span></h4>
+                <label for="full_name">Full Name:</label>
+                <h4><span id="account-full-name">{full name}</span></h4>
+            </div>
+
             <!-- Editable user information -->
-             <form hidden>
+             <form hidden id="account-editable-info" class="edit-profile-form">
+                <button type="submit" id="save-profile-changes">Save Changes</button>
                 <label for="email">Email:</label>
                 <input type="email" id="email" name="email" value="{email}">
                 <label for="full_name">Full Name:</label>
                 <input type="text" id="full_name" name="full_name" value="{full name}">
-                <button type="submit">Save Changes</button>
              </form>
-            <button>Logout</button>
+            <!-- <button id="logout-button">Logout</button> Logout button should go elsewhere in the UI that's more universal, not within the account info section --> 
         </div>
         <div class="basic-form">
             <h2>Leagues</h2>
