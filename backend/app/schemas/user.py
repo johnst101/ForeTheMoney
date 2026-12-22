@@ -6,6 +6,12 @@ class UserCreate(BaseModel):
     password: str
     first_name: str
     last_name: str
+    
+# UserUpdate
+class UserUpdate(BaseModel):
+    email: EmailStr
+    first_name: str
+    last_name: str
 
 # UserLogin
 class UserLogin(BaseModel):

@@ -13,7 +13,7 @@
 <body>
     <div>
         <div id="account-info" class="basic-form">
-            <h1 class="bottom-margin-1">Welcome, <span id="account-first-name">{name}</span></h1>
+            <h1 class="bottom-margin-1">Welcome, <span id="account-first-name-title">{name}</span></h1>
 
             <!-- Non-editable user information -->
             <div id="account-non-editable-info" class="edit-profile-form">
@@ -25,14 +25,25 @@
             </div>
 
             <!-- Editable user information -->
-             <form hidden id="account-editable-info" class="edit-profile-form">
+            <form hidden id="account-editable-info" class="edit-profile-form bottom-margin-1">
                 <button type="submit" id="save-profile-changes">Save Changes</button>
                 <label for="email">Email:</label>
                 <input type="email" id="email" name="email" value="{email}">
-                <label for="full_name">Full Name:</label>
-                <input type="text" id="full_name" name="full_name" value="{full name}">
-             </form>
-            <!-- <button id="logout-button">Logout</button> Logout button should go elsewhere in the UI that's more universal, not within the account info section --> 
+                <label for="first_name">First Name:</label>
+                <input type="text" id="account-first-name" name="first_name" value="{first_name}">
+                <label for="last_name">Last Name:</label>
+                <input type="text" id="account-last-name" name="last_name" value="{last_name}">
+            </form>
+
+            <button hidden id="change-password-button">Change Password</button>
+            <!-- TODO: update this to make the user enter their current password when changing their password instead of showing them their current password in plain text -->
+            <form hidden id="change-password-form" class="edit-profile-form">
+                <label for="current_password">Current Password:</label>
+                <input type="password" id="current_password" name="current_password">
+                <label for="new_password">New Password:</label>
+                <input type="password" id="new_password" name="new_password">
+                <button type="submit" id="save-password-changes">Save Changes</button>
+            </form>
         </div>
         <div class="basic-form">
             <h2>Leagues</h2>

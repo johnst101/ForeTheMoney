@@ -74,6 +74,12 @@ input:focus-visible, button:focus-visible {
     outline-offset: 3px;
 }
 
+#change-password-button {
+    max-width: 400px;
+    width: calc(100% - 2rem);
+    margin: auto;
+}
+
 .error-message {
     color: var(--color-coral);
     font-size: 0.875rem;

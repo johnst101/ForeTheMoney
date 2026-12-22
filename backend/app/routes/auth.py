@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db.database import get_db
 from app.models.users import Users
-from app.schemas.user import UserCreate, UserLogin, UserResponse, UserLoginResponse
+from app.schemas.user import UserCreate, UserLogin, UserResponse, UserLoginResponse, UserUpdate
 from app.utils.security import hash_password, verify_password, create_jwt_token, decode_jwt_token
 
 SECRET_KEY = settings.secret_key
@@ -127,7 +127,43 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     ## Return the created user through UserResponse schema and a success message
     return UserResponse.model_validate(db_user)
     
-    ## Other error handling needed?
+
+# POST /update
+@auth_router.post("/update", status_code=status.HTTP_200_OK)
+def update_user(user_update: UserUpdate, db: Session = Depends(get_db), current_user: Users = Depends(get_current_user_dependency)):
+    db_user = db.query(Users).filter(Users.id == current_user.id).first()
+    if not db_user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    db_user.email = user_update.email
+    db_user.first_name = user_update.first_name
+    db_user.last_name = user_update.last_name
+    db.commit()
+    db.refresh(db_user)
+
+    return UserResponse.model_validate(db_user)
+
+
+@auth_router.post("/session/update", status_code=status.HTTP_200_OK)
+def browser_update_user(
+    user_update: UserUpdate,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    current_user: Users = Depends(get_current_user_dependency),
+) -> UserResponse:
+    require_same_origin(request)
+    db_user = db.query(Users).filter(Users.id == current_user.id).first()
+    if not db_user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    db_user.email = user_update.email
+    db_user.first_name = user_update.first_name
+    db_user.last_name = user_update.last_name
+    db.commit()
+    db.refresh(db_user)
+
+    return UserResponse.model_validate(db_user)
 
 
 # POST /login
