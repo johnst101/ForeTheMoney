@@ -81,8 +81,16 @@ input:focus-visible, button:focus-visible {
 }
 
 .error-message {
-    color: var(--color-coral);
+    color: var(--color-charcoal);
     font-size: 0.875rem;
+    margin-top: 0.5rem;
+}
+
+#account-session-error {
+    margin-bottom: 1rem;
+}
+
+#account-session-error button {
     margin-top: 0.5rem;
 }
 

@@ -6,15 +6,17 @@ const vm = require('node:vm');
 const script = readFileSync(`${__dirname}/../scripts/account.js`, 'utf8');
 const user = { email: 'test@example.com', first_name: 'Test', last_name: 'User' };
 
-async function setup(updateStatus = 200) {
+async function setup(updateStatus = 200, sessionOutcomes = [{ status: 200 }]) {
     const elements = new Map();
     const requests = [];
     const logs = [];
     const errors = [];
+    const windowLocation = { href: '/account' };
     const getElement = id => {
         if (!elements.has(id)) {
             elements.set(id, {
-                value: '', defaultValue: '', textContent: '', hidden: false,
+                value: '', defaultValue: '', textContent: '',
+                hidden: ['account-session-error', 'account-save-error'].includes(id),
                 listeners: {},
                 addEventListener(event, handler) { this.listeners[event] = handler; }
             });
@@ -26,20 +28,31 @@ async function setup(updateStatus = 200) {
             getElementById: getElement,
             querySelector: selector => getElement(selector.slice(1))
         },
-        window: { location: { href: '/account' } },
+        window: { location: windowLocation },
         console: { log: (...args) => logs.push(args), error: error => errors.push(error) },
         fetch: async (url, options) => {
             requests.push({ url, options });
+            if (!options) {
+                const outcome = sessionOutcomes[Math.min(requests.length - 1, sessionOutcomes.length - 1)];
+                if (outcome.error) {
+                    throw outcome.error;
+                }
+                return {
+                    status: outcome.status,
+                    ok: outcome.status === 200,
+                    json: async () => ({ ...user })
+                };
+            }
             return {
-                status: options ? updateStatus : 200,
-                ok: !options || updateStatus === 200,
-                json: async () => options ? JSON.parse(options.body) : { ...user }
+                status: updateStatus,
+                ok: updateStatus === 200,
+                json: async () => JSON.parse(options.body)
             };
         }
     });
     await new Promise(resolve => setImmediate(resolve));
     getElement('edit-profile-button').listeners.click();
-    return { getElement, requests, logs, errors };
+    return { getElement, requests, logs, errors, windowLocation };
 }
 
 test('saving a changed name submits the form and refreshes the profile', async () => {
@@ -82,5 +95,42 @@ test('failed saves retain edits and show an error', async () => {
     assert.equal(getElement('email').value, 'changed@example.com');
     assert.equal(getElement('account-email').textContent, user.email);
     assert.equal(getElement('account-save-error').hidden, false);
+    assert.equal(errors.length, 1);
+});
+
+test('invalid session returns to the login page', async () => {
+    const { getElement, requests, windowLocation } = await setup(200, [{ status: 401 }]);
+    assert.equal(requests.length, 1);
+    assert.equal(getElement('account-session-error').hidden, true);
+    assert.equal(windowLocation.href, '/login');
+});
+
+test('session server failures offer a retry without signing out', async () => {
+    const { getElement, requests, windowLocation } = await setup(200, [
+        { status: 503 },
+        { status: 200 }
+    ]);
+    assert.equal(getElement('account-session-error').hidden, false);
+    assert.equal(windowLocation.href, '/account');
+
+    await getElement('retry-account-load').listeners.click();
+
+    assert.equal(requests.length, 2);
+    assert.equal(getElement('account-session-error').hidden, true);
+    assert.equal(getElement('account-email').textContent, user.email);
+});
+
+test('session network failures offer a retry without signing out', async () => {
+    const networkError = new Error('Network unavailable');
+    const { getElement, errors } = await setup(200, [
+        { error: networkError },
+        { status: 200 }
+    ]);
+    assert.equal(getElement('account-session-error').hidden, false);
+    assert.deepEqual(errors, [networkError]);
+
+    await getElement('retry-account-load').listeners.click();
+
+    assert.equal(getElement('account-session-error').hidden, true);
     assert.equal(errors.length, 1);
 });

@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
 
 import pytest
@@ -9,6 +10,8 @@ from sqlalchemy.pool import StaticPool
 
 from app.db.database import Base, get_db
 from app.main import app
+from app.routes.auth import ALGORITHM, SECRET_KEY, SESSION_COOKIE_NAME
+from app.utils.security import create_jwt_token
 
 TEST_EMAIL = "test@example.com"
 TEST_PASSWORD = "password123"
@@ -170,6 +173,24 @@ def test_browser_session_returns_user_and_rejects_invalid_cookie(client: TestCli
     invalid_session_response = client.get("/auth/session")
 
     assert invalid_session_response.status_code == 401
+
+
+def test_expired_browser_session_returns_unauthorized(client: TestClient):
+    registered_user = register_test_user(client)
+    expired_token = create_jwt_token(
+        {
+            "user_id": registered_user["id"],
+            "exp": datetime.now(timezone.utc) - timedelta(seconds=1),
+        },
+        SECRET_KEY,
+        ALGORITHM,
+    )
+    client.cookies.set(SESSION_COOKIE_NAME, expired_token)
+
+    response = client.get("/auth/session")
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid session"}
 
 
 def test_browser_login_uses_same_error_for_unknown_email_and_wrong_password(client: TestClient):

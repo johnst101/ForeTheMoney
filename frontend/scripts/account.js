@@ -1,4 +1,16 @@
+let sessionCheckPending = false;
+
 async function loadAccount() {
+    if (sessionCheckPending) {
+        return;
+    }
+
+    sessionCheckPending = true;
+    const sessionError = document.getElementById('account-session-error');
+    const retryButton = document.getElementById('retry-account-load');
+    sessionError.hidden = true;
+    retryButton.disabled = true;
+
     try {
         const response = await fetch('/auth/session');
         if (response.status === 401) {
@@ -12,6 +24,10 @@ async function loadAccount() {
         updateAccountInfo(user);
     } catch (error) {
         console.error(error);
+        sessionError.hidden = false;
+    } finally {
+        sessionCheckPending = false;
+        retryButton.disabled = false;
     }
 }
 
@@ -52,6 +68,8 @@ function setEditingProfile(editing) {
 }
 
 loadAccount();
+
+document.querySelector('#retry-account-load').addEventListener('click', loadAccount);
 
 // Start editing profile functionality
 document.querySelector('#edit-profile-button').addEventListener('click', () => {

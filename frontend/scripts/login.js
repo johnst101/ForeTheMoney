@@ -1,5 +1,17 @@
 let loginPending = false;
 
+function showLoginError(message) {
+    const errorMessage = document.querySelector('#login-error');
+    errorMessage.textContent = message;
+    if (!errorMessage.hidden) {
+        errorMessage.classList.remove('shake');
+        // Force a reflow so consecutive failures restart the animation.
+        void errorMessage.offsetWidth;
+        errorMessage.classList.add('shake');
+    }
+    errorMessage.hidden = false;
+}
+
 document.querySelector('#login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     if (loginPending) {
@@ -9,6 +21,7 @@ document.querySelector('#login-form').addEventListener('submit', async (event) =
     loginPending = true;
     const loginButton = document.querySelector('#login-button');
     loginButton.disabled = true;
+    document.querySelector('#login-error').hidden = true;
 
     try {
         const email = document.querySelector('#email').value;
@@ -26,14 +39,14 @@ document.querySelector('#login-form').addEventListener('submit', async (event) =
             return;
         }
 
-        const errorMessage = document.querySelector('#login-error');
-        if (!errorMessage.hidden) {
-            errorMessage.classList.remove('shake');
-            // Force a reflow so consecutive failures restart the animation.
-            void errorMessage.offsetWidth;
-            errorMessage.classList.add('shake');
+        if (response.status === 401) {
+            showLoginError('Email or password are incorrect. Please try again.');
+        } else {
+            showLoginError('The server could not complete sign-in. Please try again.');
         }
-        errorMessage.hidden = false;
+    } catch (error) {
+        console.error(error);
+        showLoginError('Unable to reach the server. Check your connection and try again.');
     } finally {
         loginPending = false;
         loginButton.disabled = false;
