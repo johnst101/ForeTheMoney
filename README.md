@@ -58,7 +58,9 @@ league placeholders are not all implemented yet.
 
 The deployment image also includes the frontend. Build it from the repository
 root with `docker build -f backend/Dockerfile .`, or use the existing compose
-configuration on a machine that can run Docker.
+configuration with `docker compose up --build` and open
+`http://localhost:8000/login`. Both local Uvicorn and Compose use this origin by
+default.
 
 ## Database
 <!-- Document connection details, migration workflow, and any seed/init strategy for local development. -->
@@ -74,8 +76,8 @@ error message. `/auth/update` remains the bearer-token endpoint for API clients.
 
 ## Testing
 Run backend tests with `cd backend && ../.venv/bin/python -m pytest`.
-Run profile form regression tests from the repository root with
-`node --test frontend/tests/account.test.js`.
+Run frontend regression tests from the repository root with
+`node --test frontend/tests/*.test.js`.
 
 ## Color palette
 

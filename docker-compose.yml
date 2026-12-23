@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     ports:
-      - "8080:80"             # host:container — matches your current local setup
+      - "8000:80"             # Keep APP_ORIGIN aligned with the local browser URL.
     env_file:
       - .env                  # loads DATABASE_URL, SECRET_KEY, etc. automatically
     restart: unless-stopped
