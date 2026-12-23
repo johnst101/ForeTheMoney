@@ -131,29 +131,11 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 # POST /update
 @auth_router.post("/update", status_code=status.HTTP_200_OK)
 def update_user(user_update: UserUpdate, db: Session = Depends(get_db), current_user: Users = Depends(get_current_user_dependency)):
-    db_user = db.query(Users).filter(Users.id == current_user.id).first()
-    if not db_user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-
-    db_user.email = user_update.email
-    db_user.first_name = user_update.first_name
-    db_user.last_name = user_update.last_name
-    db.commit()
-    db.refresh(db_user)
-
-    return UserResponse.model_validate(db_user)
+    return _update_user_profile(user_update, current_user.id, db)
 
 
-@auth_router.post("/session/update", status_code=status.HTTP_200_OK)
-def browser_update_user(
-    user_update: UserUpdate,
-    request: Request,
-    response: Response,
-    db: Session = Depends(get_db),
-    current_user: Users = Depends(get_current_user_dependency),
-) -> UserResponse:
-    require_same_origin(request)
-    db_user = db.query(Users).filter(Users.id == current_user.id).first()
+def _update_user_profile(user_update: UserUpdate, user_id: int, db: Session) -> UserResponse:
+    db_user = db.query(Users).filter(Users.id == user_id).first()
     if not db_user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
@@ -227,6 +209,17 @@ def get_browser_session(
             detail="Invalid session",
         )
     return UserResponse.model_validate(db_user)
+
+
+@auth_router.post("/session/update", status_code=status.HTTP_200_OK)
+def browser_update_user(
+    user_update: UserUpdate,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: UserResponse = Depends(get_browser_session),
+) -> UserResponse:
+    _require_same_origin(request)
+    return _update_user_profile(user_update, current_user.id, db)
 
 
 @auth_router.post("/session/logout", status_code=status.HTTP_204_NO_CONTENT)

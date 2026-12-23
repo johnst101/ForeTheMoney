@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account</title>
     <link rel="stylesheet" href="/assets/styles.css?v=2">
-    <script src="/assets/scripts/account.js?v=4" defer></script>
+    <script src="/assets/scripts/account.js?v=5" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
@@ -33,10 +33,10 @@
                 <input type="text" id="account-first-name" name="first_name" value="{first_name}">
                 <label for="last_name">Last Name:</label>
                 <input type="text" id="account-last-name" name="last_name" value="{last_name}">
+                <p hidden id="account-save-error" role="alert"></p>
             </form>
 
             <button hidden id="change-password-button">Change Password</button>
-            <!-- TODO: update this to make the user enter their current password when changing their password instead of showing them their current password in plain text -->
             <form hidden id="change-password-form" class="edit-profile-form">
                 <label for="current_password">Current Password:</label>
                 <input type="password" id="current_password" name="current_password">

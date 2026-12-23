@@ -114,6 +114,19 @@ def test_bearer_login_still_returns_token_for_api_clients(client: TestClient):
     assert current_user_response.status_code == 200
     assert current_user_response.json()["email"] == TEST_EMAIL
 
+    profile = {
+        "email": TEST_EMAIL,
+        "first_name": "Updated",
+        "last_name": "User",
+    }
+    update_response = client.post(
+        "/auth/update",
+        json=profile,
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    assert update_response.status_code == 200
+    assert {key: update_response.json()[key] for key in profile} == profile
+
 
 def test_browser_login_sets_session_cookie_without_returning_token(client: TestClient):
     register_test_user(client)
@@ -182,6 +195,43 @@ def test_browser_login_rejects_cross_origin_request(client: TestClient):
 
     assert response.status_code == 403
     assert "set-cookie" not in response.headers
+
+
+def test_browser_profile_update_persists_with_session_cookie(client: TestClient):
+    register_test_user(client)
+    assert browser_login(client).status_code == 200
+    profile = {
+        "email": "changed@example.com",
+        "first_name": "Changed",
+        "last_name": "Name",
+    }
+
+    response = client.post(
+        "/auth/session/update", json=profile, headers={"Origin": SAME_ORIGIN}
+    )
+
+    assert response.status_code == 200
+    assert {key: response.json()[key] for key in profile} == profile
+    session = client.get("/auth/session")
+    assert {key: session.json()[key] for key in profile} == profile
+
+
+def test_browser_profile_update_requires_session_and_same_origin(client: TestClient):
+    register_test_user(client)
+    profile = {
+        "email": TEST_EMAIL,
+        "first_name": "Changed",
+        "last_name": "User",
+    }
+    assert client.post(
+        "/auth/session/update", json=profile, headers={"Origin": SAME_ORIGIN}
+    ).status_code == 401
+    assert browser_login(client).status_code == 200
+
+    for headers in ({}, {"Origin": "https://attacker.example"}):
+        response = client.post("/auth/session/update", json=profile, headers=headers)
+        assert response.status_code == 403
+    assert client.get("/auth/session").json()["first_name"] == "Test"
 
 
 def test_browser_logout_clears_session_and_rejects_cross_origin(client: TestClient):

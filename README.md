@@ -48,8 +48,8 @@ uvicorn app.main:app --reload
 Open [the login page](http://localhost:8000/login) or the
 [API docs](http://localhost:8000/docs). FastAPI serves the plain HTML, CSS and
 JavaScript and the API from the same origin. Set `APP_ORIGIN` in `.env` to the
-exact browser origin (the default is `http://localhost:8000`) for login and
-logout requests. The `127.0.0.1` address printed by Uvicorn is a different
+exact browser origin (the default is `http://localhost:8000`) for login,
+logout, and profile update requests. The `127.0.0.1` address printed by Uvicorn is a different
 origin from `localhost`; opening it with the default configuration causes a
 403 on login. Use the `localhost` link above, or set `APP_ORIGIN` to
 `http://127.0.0.1:8000` and restart the server. Python changes restart the
@@ -67,9 +67,15 @@ configuration on a machine that can run Docker.
 The account page is at `/account`. The existing account JSON endpoint moved
 from `/account/` to `/api/account/`; update clients that use the old URL.
 Authentication endpoints remain under `/auth`.
+The account form saves the complete email, first name, and last name profile
+through `/auth/session/update`, using the browser session cookie. Successful
+saves refresh the displayed profile; failed saves keep edits visible with an
+error message. `/auth/update` remains the bearer-token endpoint for API clients.
 
 ## Testing
-<!-- Describe how to run tests, what test types exist, and current coverage expectations. -->
+Run backend tests with `cd backend && ../.venv/bin/python -m pytest`.
+Run profile form regression tests from the repository root with
+`node --test frontend/tests/account.test.js`.
 
 ## Color palette
 
@@ -100,7 +106,7 @@ The application relies on environment variables for runtime configuration. The c
 - `SECRET_KEY` — JWT signing key used for authentication
 - `ALGORITHM` — the JWT algorithm used to sign tokens
 - `ACCESS_TOKEN_EXPIRE_DAYS` — lifetime of JWT access tokens in days
-- `APP_ORIGIN` — exact browser origin allowed for session login and logout
+- `APP_ORIGIN` — exact browser origin allowed for session login, logout, and profile updates
 
 For local development, copy `.env.example` to `.env` and set your values there.
 
