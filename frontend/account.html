@@ -4,20 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=3">
-    <script src="/assets/scripts/account.js?v=6" defer></script>
+    <link rel="stylesheet" href="/assets/styles.css?v=4">
+    <script src="/assets/scripts/account.js?v=8" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div hidden id="account-session-error" class="overlay">
+        <div class="basic-form" role="alertdialog" aria-modal="true" aria-labelledby="account-session-error-title" aria-describedby="account-session-error-message">
+            <h2 id="account-session-error-title">Unable to load account</h2>
+            <p id="account-session-error-message">Check your connection and try again.</p>
+            <button type="button" id="retry-account-load">Retry</button>
+        </div>
+    </div>
     <div>
         <div id="account-info" class="basic-form">
             <h1 class="bottom-margin-1">Welcome, <span id="account-first-name-title">{name}</span></h1>
-            <div hidden id="account-session-error" role="alert">
-                <p class="error-message">Unable to load your account. Check your connection and try again.</p>
-                <button type="button" id="retry-account-load">Retry</button>
-            </div>
 
             <!-- Non-editable user information -->
             <div id="account-non-editable-info" class="edit-profile-form">

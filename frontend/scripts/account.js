@@ -8,7 +8,6 @@ async function loadAccount() {
     sessionCheckPending = true;
     const sessionError = document.getElementById('account-session-error');
     const retryButton = document.getElementById('retry-account-load');
-    sessionError.hidden = true;
     retryButton.disabled = true;
 
     try {
@@ -22,9 +21,12 @@ async function loadAccount() {
         }
         const user = await response.json();
         updateAccountInfo(user);
+        sessionError.hidden = true;
     } catch (error) {
         console.error(error);
         sessionError.hidden = false;
+        retryButton.disabled = false;
+        retryButton.focus();
     } finally {
         sessionCheckPending = false;
         retryButton.disabled = false;

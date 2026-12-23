@@ -12,12 +12,14 @@ async function setup(updateStatus = 200, sessionOutcomes = [{ status: 200 }]) {
     const logs = [];
     const errors = [];
     const windowLocation = { href: '/account' };
+    let focusedId = null;
     const getElement = id => {
         if (!elements.has(id)) {
             elements.set(id, {
                 value: '', defaultValue: '', textContent: '',
                 hidden: ['account-session-error', 'account-save-error'].includes(id),
                 listeners: {},
+                focus() { focusedId = id; },
                 addEventListener(event, handler) { this.listeners[event] = handler; }
             });
         }
@@ -52,7 +54,7 @@ async function setup(updateStatus = 200, sessionOutcomes = [{ status: 200 }]) {
     });
     await new Promise(resolve => setImmediate(resolve));
     getElement('edit-profile-button').listeners.click();
-    return { getElement, requests, logs, errors, windowLocation };
+    return { getElement, requests, logs, errors, windowLocation, focusedId: () => focusedId };
 }
 
 test('saving a changed name submits the form and refreshes the profile', async () => {
@@ -106,11 +108,12 @@ test('invalid session returns to the login page', async () => {
 });
 
 test('session server failures offer a retry without signing out', async () => {
-    const { getElement, requests, windowLocation } = await setup(200, [
+    const { getElement, requests, windowLocation, focusedId } = await setup(200, [
         { status: 503 },
         { status: 200 }
     ]);
     assert.equal(getElement('account-session-error').hidden, false);
+    assert.equal(focusedId(), 'retry-account-load');
     assert.equal(windowLocation.href, '/account');
 
     await getElement('retry-account-load').listeners.click();
@@ -133,4 +136,22 @@ test('session network failures offer a retry without signing out', async () => {
 
     assert.equal(getElement('account-session-error').hidden, true);
     assert.equal(errors.length, 1);
+});
+
+test('retrying keeps the overlay visible until the session loads', async () => {
+    const { getElement } = await setup(200, [
+        { status: 503 },
+        { status: 503 },
+        { status: 200 }
+    ]);
+    const overlay = getElement('account-session-error');
+    const retry = getElement('retry-account-load').listeners.click;
+
+    const pendingRetry = retry();
+    assert.equal(overlay.hidden, false, 'overlay stays visible while retrying');
+    await pendingRetry;
+    assert.equal(overlay.hidden, false, 'overlay stays visible after another failure');
+
+    await retry();
+    assert.equal(overlay.hidden, true);
 });

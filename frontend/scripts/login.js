@@ -21,7 +21,6 @@ document.querySelector('#login-form').addEventListener('submit', async (event) =
     loginPending = true;
     const loginButton = document.querySelector('#login-button');
     loginButton.disabled = true;
-    document.querySelector('#login-error').hidden = true;
 
     try {
         const email = document.querySelector('#email').value;

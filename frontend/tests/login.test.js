@@ -16,7 +16,8 @@ function createElement() {
         listeners: {},
         classList: {
             add: className => classes.add(className),
-            remove: className => classes.delete(className)
+            remove: className => classes.delete(className),
+            contains: className => classes.has(className)
         },
         addEventListener(event, handler) {
             this.listeners[event] = handler;
@@ -128,4 +129,16 @@ test('successful sign-in navigates to the account page', async () => {
     await submit(getElement);
 
     assert.equal(windowLocation.href, '/account');
+});
+
+test('repeated failures keep the error visible and shake it', async () => {
+    const { getElement } = await setup(async () => ({ status: 503, ok: false }));
+
+    await submit(getElement);
+    assert.equal(getElement('login-error').classList.contains('shake'), false);
+
+    await submit(getElement);
+
+    assert.equal(getElement('login-error').hidden, false);
+    assert.equal(getElement('login-error').classList.contains('shake'), true);
 });
