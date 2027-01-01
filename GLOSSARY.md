@@ -48,7 +48,7 @@ _Avoid_: League
 A person competing in a pool. A person can belong to more than one pool.
 
 **Pool owner**:
-The **Pool member** who created the **Pool** or accepted an ownership transfer. Each pool has exactly one owner.
+The person who created the **Pool** or accepted an ownership transfer. Each pool has exactly one owner, who may also be a **Pool member**.
 
 **Pool invitation**:
 A reusable link or code that allows a person to join a private pool during its pre-season joining window.
