@@ -1,9 +1,15 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
+
+PASSWORD_MIN_LENGTH = 10
+PASSWORD_MAX_LENGTH = 64
 
 # UserCreate
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(
+        min_length=PASSWORD_MIN_LENGTH,
+        max_length=PASSWORD_MAX_LENGTH
+    )
     first_name: str
     last_name: str
     
@@ -16,7 +22,7 @@ class UserUpdate(BaseModel):
 # UserLogin
 class UserLogin(BaseModel):
     email: EmailStr
-    password: str
+    password: str # purposefully not adding min/max length constraints to throw 401 instead of 422 on failure
 
 # UserResponse
 class UserResponse(BaseModel):

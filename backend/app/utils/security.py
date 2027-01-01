@@ -1,13 +1,19 @@
-import bcrypt
+from argon2 import PasswordHasher, exceptions as argon2_exceptions
 import jwt
 
+ph = PasswordHasher()
+
 def hash_password(password: str) -> str:
-    salt = bcrypt.gensalt()
-    hashed = bcrypt.hashpw(password.encode('utf-8'), salt)
-    return hashed.decode('utf-8')
+    return ph.hash(password)
 
 def verify_password(plaintext: str, hashed: str) -> bool:
-    return bcrypt.checkpw(plaintext.encode('utf-8'), hashed.encode('utf-8'))
+    try:
+        ph.verify(hashed, plaintext)
+        return True
+    except argon2_exceptions.VerificationError:
+        return False
+    except argon2_exceptions.InvalidHashError:
+        return False
 
 def create_jwt_token(data: dict, key: str, algorithm: str = "HS256") -> str:
     encoded_jwt = jwt.encode(data, key, algorithm=algorithm)
