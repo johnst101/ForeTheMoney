@@ -72,6 +72,64 @@ def browser_login(client: TestClient, email: str = TEST_EMAIL, password: str = T
     )
 
 
+def test_register_user_nine_character_password(client: TestClient):
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": "nine@example.com",
+            "password": "123456789",
+            "first_name": "Nine",
+            "last_name": "Character",
+        },
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["msg"] == "String should have at least 10 characters"
+
+
+def test_register_user_sixty_five_character_password(client: TestClient):
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": "sixtyfive@example.com",
+            "password": "12345678901234567890123456789012345678901234567890123456789012345",
+            "first_name": "SixtyFive",
+            "last_name": "Character",
+        },
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["msg"] == "String should have at most 64 characters"
+
+
+@pytest.mark.parametrize(
+    ("email", "password"),
+    [
+        ("ten@example.com", "1234567890"),
+        ("sixtyfour@example.com", "1234567890123456789012345678901234567890123456789012345678901234"),
+        ("multibyte@example.com", "😀" * 20),  # 20 characters, 80 UTF-8 bytes
+    ],
+    ids=["ten-characters", "sixty-four-characters", "multi-byte-over-72-bytes"],
+)
+def test_register_user_accepts_password_within_limits(
+    client: TestClient, email: str, password: str
+):
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": email,
+            "password": password,
+            "first_name": "Valid",
+            "last_name": "Character",
+        },
+    )
+    assert response.status_code == 201
+
+    login_response = client.post(
+        "/auth/login",
+        json={"email": email, "password": password},
+    )
+    assert login_response.status_code == 200
+
+
 def test_register_user_and_unknown_email(client: TestClient):
     register_test_user(client)
 
@@ -94,6 +152,28 @@ def test_registered_user_wrong_password(client: TestClient):
 
     assert response_wrong_password.status_code == 401
     assert response_wrong_password.json() == {"detail": "Invalid credentials"}
+
+
+@pytest.mark.parametrize(
+    "password",
+    ["123456789", "a" * 65, "😀" * 20],
+    ids=["below-minimum", "above-maximum", "multibyte-over-72-bytes"],
+)
+def test_out_of_range_or_multibyte_password_rejected_like_wrong_password(
+    client: TestClient, password: str
+):
+    register_test_user(client)
+
+    api_response = client.post(
+        "/auth/login",
+        json={"email": TEST_EMAIL, "password": password},
+    )
+    browser_response = browser_login(client, password=password)
+
+    assert api_response.status_code == 401
+    assert api_response.json() == {"detail": "Invalid credentials"}
+    assert browser_response.status_code == 401
+    assert browser_response.json() == {"detail": "Invalid credentials"}
 
 
 def test_bearer_login_still_returns_token_for_api_clients(client: TestClient):

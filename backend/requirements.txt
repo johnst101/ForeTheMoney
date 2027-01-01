@@ -4,6 +4,6 @@ SQLAlchemy
 psycopg2-binary
 python-dotenv
 alembic
-bcrypt
+argon2-cffi
 pyjwt[crypto]
 boto3

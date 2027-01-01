@@ -152,13 +152,37 @@ def test_credential_errors_are_identical_and_allow_another_attempt(context):
     page.goto("/login")
     error = page.locator("#login-error")
 
-    for email, password in ((EMAIL, "wrong-password"), ("nobody@example.com", PASSWORD)):
+    for email, password in (
+        (EMAIL, "wrong-password"),
+        ("nobody@example.com", PASSWORD),
+        (EMAIL, "123456789"),
+        (EMAIL, "a" * 65),
+        (EMAIL, "😀" * 20),  # 20 characters, 80 UTF-8 bytes
+    ):
         with page.expect_response("**/auth/session/login"):
             submit_login(page, email, password)
         expect(error).to_have_text(CREDENTIAL_ERROR)
         assert context.cookies() == []
 
     submit_login(page)
+    expect_account(page)
+
+
+def test_multi_byte_password_signs_in_on_page(context, base_url: str):
+    password = "😀" * 20  # 20 characters, 80 UTF-8 bytes
+    httpx.post(
+        f"{base_url}/auth/register",
+        json={
+            "email": "emoji@example.com",
+            "password": password,
+            "first_name": "Pat",
+            "last_name": "Golfer",
+        },
+    ).raise_for_status()
+
+    page = context.new_page()
+    page.goto("/login")
+    submit_login(page, email="emoji@example.com", password=password)
     expect_account(page)
 
 
