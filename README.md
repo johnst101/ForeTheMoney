@@ -54,7 +54,7 @@ origin from `localhost`; opening it with the default configuration causes a
 403 on login. Use the `localhost` link above, or set `APP_ORIGIN` to
 `http://127.0.0.1:8000` and restart the server. Python changes restart the
 server; refresh the browser after editing HTML, CSS or JavaScript. Account and
-league placeholders are not all implemented yet.
+pool placeholders are not all implemented yet.
 
 The deployment image also includes the frontend. Build it from the repository
 root with `docker build -f backend/Dockerfile .`, or use the existing compose

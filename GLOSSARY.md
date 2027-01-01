@@ -40,38 +40,42 @@ A separate database instance or logical environment for a given deployment conte
 
 ## Golf pool language
 
-**League**:
-A group of members competing against one another under shared tournament and scoring settings. The existing database calls this a pool.
+**Pool**:
+A group of members competing against one another under shared tournament and scoring settings.
+_Avoid_: League
 
-**League member**:
-A person competing in a league. A person can belong to more than one league.
+**Pool member**:
+A person competing in a pool. A person can belong to more than one pool.
 
-**League invitation**:
-A reusable link or code that allows a person to join a private league during its pre-season joining window.
+**Pool owner**:
+The person who created the **Pool** or accepted an ownership transfer. Each pool has exactly one owner, who may also be a **Pool member**.
 
-**League deletion vote**:
-A blind vote by active league members on a deletion request. Deletion by vote requires affirmative votes from at least 60% of all active league members.
+**Pool invitation**:
+A reusable link or code that allows a person to join a private pool during its pre-season joining window.
+
+**Pool deletion vote**:
+A blind vote by active pool members on a deletion request. Deletion by vote requires affirmative votes from at least 60% of all active pool members.
 
 **Pending deletion**:
-A league whose deletion has been approved but whose permanent removal awaits the owner's choice to download an export or proceed without one.
+A pool whose deletion has been approved but whose permanent removal awaits the owner's choice to download an export or proceed without one.
 
-**League export**:
-A downloadable JSON file containing the historical data associated with a league.
+**Pool export**:
+A downloadable JSON file containing the historical data associated with a pool.
 
 **Golfer**:
-A PGA Tour competitor whom a league member can select for a tournament.
+A PGA Tour competitor whom a pool member can select for a tournament.
 
 **Tier**:
-A group of golfers in a tournament field from which a league member can make a pick.
+A group of golfers in a tournament field from which a pool member can make a pick.
 
 **Pick**:
-A league member's selection of a golfer for a tournament and tier.
+A pool member's selection of a golfer for a tournament and tier.
 
 **Quarter**:
-One of four league-defined portions of a season used to determine a quarter winner.
+One of four pool-defined portions of a season used to determine a quarter winner.
 
 **Season activation**:
-An owner or admin's explicit confirmation that a league will run for a new PGA Tour season, including its counted tournaments and quarter assignments.
+An owner or admin's explicit confirmation that a pool will run for a new PGA Tour season, including its counted tournaments and quarter assignments.
 
 **Projected earnings**:
 An estimate of a golfer's tournament prize money based on their current leaderboard position, shown before official earnings are available.

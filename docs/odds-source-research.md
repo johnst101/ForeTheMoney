@@ -4,8 +4,9 @@ Checked November 29, 2026. These are point-in-time observations, not proof of
 future availability or permission to reuse data.
 
 On November 30, 2026, the project owner confirmed that GolfOdds.io full-field
-odds and reuse are available. The integration details, freshness, reliability,
-and coverage for individual tournament snapshots remain to be confirmed.
+odds and reuse are available. On December 31, 2026, the owner confirmed that
+GolfOdds.io and Slash Golf provide the data the pool needs. The steps below are
+integration details for implementation.
 
 ## GolfOdds.com
 
