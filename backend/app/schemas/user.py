@@ -1,23 +1,34 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
+from typing import Annotated
 
 PASSWORD_MIN_LENGTH = 10
 PASSWORD_MAX_LENGTH = 64
 
-# UserCreate
-class UserCreate(BaseModel):
-    email: EmailStr
-    password: str = Field(
+PasswordStr = Annotated[
+    str,
+    Field(
         min_length=PASSWORD_MIN_LENGTH,
         max_length=PASSWORD_MAX_LENGTH
     )
-    first_name: str
-    last_name: str
+]
+
+NonBlankStr = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1)
+]
+
+# UserCreate
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: PasswordStr
+    first_name: NonBlankStr
+    last_name: NonBlankStr
     
 # UserUpdate
 class UserUpdate(BaseModel):
     email: EmailStr
-    first_name: str
-    last_name: str
+    first_name: NonBlankStr
+    last_name: NonBlankStr
 
 # UserLogin
 class UserLogin(BaseModel):
@@ -28,11 +39,12 @@ class UserLogin(BaseModel):
 class UserResponse(BaseModel):
     id: int
     email: EmailStr
-    first_name: str
-    last_name: str
+    first_name: NonBlankStr
+    last_name: NonBlankStr
 
     class Config:
         from_attributes = True
+        arbitrary_types_allowed = True
 
 class UserLoginResponse(BaseModel):
     access_token: str
@@ -40,3 +52,4 @@ class UserLoginResponse(BaseModel):
     user: UserResponse
     class Config:
         from_attributes = True
+        arbitrary_types_allowed = True
