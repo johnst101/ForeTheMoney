@@ -5,7 +5,8 @@ from http.cookies import SimpleCookie
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db.database import Base, get_db
@@ -72,6 +73,25 @@ def browser_login(client: TestClient, email: str = TEST_EMAIL, password: str = T
     )
 
 
+def browser_register(
+    client: TestClient,
+    email: str = TEST_EMAIL,
+    password: str = TEST_PASSWORD,
+    first_name: str = "Test",
+    last_name: str = "User",
+):
+    return client.post(
+        "/auth/session/register",
+        json={
+            "email": email,
+            "password": password,
+            "first_name": first_name,
+            "last_name": last_name,
+        },
+        headers={"Origin": SAME_ORIGIN},
+    )
+
+
 def test_register_user_nine_character_password(client: TestClient):
     response = client.post(
         "/auth/register",
@@ -128,6 +148,192 @@ def test_register_user_accepts_password_within_limits(
         json={"email": email, "password": password},
     )
     assert login_response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("path", "headers"),
+    [
+        ("/auth/register", {}),
+        ("/auth/session/register", {"Origin": SAME_ORIGIN}),
+    ],
+    ids=["api", "browser"],
+)
+def test_register_unique_violation_race_returns_conflict(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    path: str,
+    headers: dict[str, str],
+):
+    def raise_unique_violation(self):
+        raise IntegrityError(
+            "INSERT INTO users",
+            {},
+            Exception("UNIQUE constraint failed: users.email"),
+        )
+
+    monkeypatch.setattr(Session, "commit", raise_unique_violation)
+
+    response = client.post(
+        path,
+        json={
+            "email": TEST_EMAIL,
+            "password": TEST_PASSWORD,
+            "first_name": "Race",
+            "last_name": "User",
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Email already registered"}
+    assert "set-cookie" not in response.headers
+
+
+def test_browser_register_creates_account_and_signs_in_with_session_cookie(client: TestClient):
+    response = browser_register(
+        client, email="new@example.com", first_name="New", last_name="Golfer"
+    )
+
+    assert response.status_code == 201
+    registered_user = response.json()
+    assert registered_user["email"] == "new@example.com"
+    assert "access_token" not in registered_user
+    assert "token" not in registered_user
+
+    parsed_cookie = SimpleCookie()
+    parsed_cookie.load(response.headers["set-cookie"])
+    assert len(parsed_cookie) == 1
+    cookie = next(iter(parsed_cookie.values()))
+    assert cookie.value
+    assert cookie["httponly"]
+    assert cookie["samesite"].lower() == "lax"
+    assert cookie["path"] == "/"
+    assert not cookie["max-age"]
+    assert not cookie["expires"]
+
+    session_response = client.get("/auth/session")
+    assert session_response.status_code == 200
+    assert session_response.json() == registered_user
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [{}, {"Origin": "https://attacker.example"}],
+    ids=["missing-origin", "wrong-origin"],
+)
+def test_browser_register_rejects_cross_origin_without_creating_account(
+    client: TestClient, headers: dict[str, str]
+):
+    response = client.post(
+        "/auth/session/register",
+        json={
+            "email": TEST_EMAIL,
+            "password": TEST_PASSWORD,
+            "first_name": "Test",
+            "last_name": "User",
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 403
+    assert "set-cookie" not in response.headers
+    assert client.get("/auth/session").status_code == 401
+    assert client.post(
+        "/auth/login",
+        json={"email": TEST_EMAIL, "password": TEST_PASSWORD},
+    ).status_code == 401
+
+
+def test_browser_register_duplicate_email_returns_conflict_without_session(client: TestClient):
+    register_test_user(client)
+
+    response = browser_register(client)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Email already registered"}
+    assert "set-cookie" not in response.headers
+
+
+@pytest.mark.parametrize(
+    ("payload", "invalid_field"),
+    [
+        (
+            {
+                "email": "not-an-email",
+                "password": TEST_PASSWORD,
+                "first_name": "Test",
+                "last_name": "User",
+            },
+            "email",
+        ),
+        (
+            {
+                "email": "blank-first@example.com",
+                "password": TEST_PASSWORD,
+                "first_name": "   ",
+                "last_name": "User",
+            },
+            "first_name",
+        ),
+        (
+            {
+                "email": "blank-last@example.com",
+                "password": TEST_PASSWORD,
+                "first_name": "Test",
+                "last_name": "",
+            },
+            "last_name",
+        ),
+        (
+            {
+                "email": "missing-last@example.com",
+                "password": TEST_PASSWORD,
+                "first_name": "Test",
+            },
+            "last_name",
+        ),
+        (
+            {
+                "email": "short-password@example.com",
+                "password": "123456789",
+                "first_name": "Test",
+                "last_name": "User",
+            },
+            "password",
+        ),
+        (
+            {
+                "email": "long-password@example.com",
+                "password": "a" * 65,
+                "first_name": "Test",
+                "last_name": "User",
+            },
+            "password",
+        ),
+    ],
+    ids=[
+        "invalid-email",
+        "blank-first-name",
+        "blank-last-name",
+        "missing-last-name",
+        "short-password",
+        "long-password",
+    ],
+)
+def test_browser_register_rejects_invalid_input(
+    client: TestClient, payload: dict, invalid_field: str
+):
+    response = client.post(
+        "/auth/session/register",
+        json=payload,
+        headers={"Origin": SAME_ORIGIN},
+    )
+
+    assert response.status_code == 422
+    assert any(
+        error["loc"][-1] == invalid_field for error in response.json()["detail"]
+    )
+    assert "set-cookie" not in response.headers
 
 
 def test_register_user_and_unknown_email(client: TestClient):

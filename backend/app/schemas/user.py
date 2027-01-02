@@ -44,7 +44,6 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True
-        arbitrary_types_allowed = True
 
 class UserLoginResponse(BaseModel):
     access_token: str
@@ -52,4 +51,3 @@ class UserLoginResponse(BaseModel):
     user: UserResponse
     class Config:
         from_attributes = True
-        arbitrary_types_allowed = True

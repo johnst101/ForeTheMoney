@@ -5,6 +5,7 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi import Request, Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -84,6 +85,18 @@ def _session_cookie_secure() -> bool:
     """Require Secure cookies in deployed environments while supporting local HTTP."""
     return settings.app_env in {"stage", "prod"}
 
+
+def _set_session_cookie(response: Response, db_user: Users):
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=_create_access_token(db_user),
+        httponly=True,
+        secure=_session_cookie_secure(),
+        samesite="lax",
+        path="/",
+    )
+
+
 def get_current_user_dependency(credentials: HTTPAuthorizationCredentials = Depends(http_bearer), db: Session = Depends(get_db)):
     token = credentials.credentials  # HTTPBearer strips the "Bearer " prefix automatically
     try:
@@ -99,32 +112,59 @@ def get_current_user_dependency(credentials: HTTPAuthorizationCredentials = Depe
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     return user
+
+
+def _create_user(user: UserCreate, db: Session) -> Users:
+    """Insert a new user, turning a duplicate-email race into a 409 response."""
+    existing_user = db.query(Users).filter(Users.email == user.email).first()
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered",
+        )
+
+    db_user = Users(
+        email=user.email,
+        password_hash=hash_password(user.password),
+        first_name=user.first_name,
+        last_name=user.last_name,
+    )
+    db.add(db_user)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        # Another request may insert the same email between the check and commit.
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered",
+        ) from exc
+    db.refresh(db_user)
+    return db_user
     
 
 # POST /register
 @auth_router.post("/register", status_code=status.HTTP_201_CREATED)
     ## Take UserCreate schema data and DB session as input
-def register(user: UserCreate, db: Session = Depends(get_db)):
-    ## Check if user email already exists in the database
-    existing_user = db.query(Users).filter(Users.email == user.email).first()
-    if existing_user:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
-    
-    ## Hash the password using the hash_password utility function in utils/security.py
-    hashed_password = hash_password(user.password)
-    
-    ## Save the user to the database with the hashed password
-    db_user = Users(
-        email=user.email,
-        password_hash=hashed_password,
-        first_name=user.first_name,
-        last_name=user.last_name
-    )
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
+def register(user: UserCreate, db: Session = Depends(get_db)) -> UserResponse:
+    db_user = _create_user(user, db)
         
     ## Return the created user through UserResponse schema and a success message
+    return UserResponse.model_validate(db_user)
+
+
+@auth_router.post("/session/register", status_code=status.HTTP_201_CREATED)
+def browser_register(
+    user: UserCreate,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db)
+) -> UserResponse:
+    _require_same_origin(request)
+    db_user = _create_user(user, db)
+
+    _set_session_cookie(response, db_user)
+
     return UserResponse.model_validate(db_user)
     
 
@@ -170,14 +210,7 @@ def browser_login(
 ) -> UserResponse:
     _require_same_origin(request)
     db_user = _authenticate_user(user, db)
-    response.set_cookie(
-        key=SESSION_COOKIE_NAME,
-        value=_create_access_token(db_user),
-        httponly=True,
-        secure=_session_cookie_secure(),
-        samesite="lax",
-        path="/",
-    )
+    _set_session_cookie(response, db_user)
     return UserResponse.model_validate(db_user)
 
 
