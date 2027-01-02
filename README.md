@@ -68,7 +68,9 @@ default.
 ## API Notes
 The account page is at `/account`. The existing account JSON endpoint moved
 from `/account/` to `/api/account/`; update clients that use the old URL.
-Authentication endpoints remain under `/auth`.
+Authentication endpoints remain under `/auth`. New account passwords must be
+10 to 64 characters with no other character requirements; no accounts predate
+this rule.
 The account form saves the complete email, first name, and last name profile
 through `/auth/session/update`, using the browser session cookie. Successful
 saves refresh the displayed profile; failed saves keep edits visible with an

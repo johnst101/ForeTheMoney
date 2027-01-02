@@ -19,6 +19,10 @@
 - Update docs when behavior, setup, or workflows change.
 - Keep changes scoped to the task and avoid unrelated edits.
 
+## Accounts and Password Policy
+- New account passwords must be 10 to 64 characters with no other character requirements.
+- There are no accounts predating this rule. Do not add legacy-password compatibility, legacy-account caveats, or tests for older password requirements.
+
 ## Validation Checklist
 From backend directory:
 1. Install dependencies: pip install -r requirements.txt

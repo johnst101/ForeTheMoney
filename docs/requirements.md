@@ -71,6 +71,12 @@ them into implementation-ready stories.
 
 ## Functional Requirements
 
+### Accounts and authentication
+
+- New account passwords must be 10 to 64 characters with no other character
+  requirements. There are no accounts predating this rule, so compatibility
+  with older password requirements is not required.
+
 ### Tournaments and tiers
 
 - Manage counted tournaments and quarter boundaries together on a pool
